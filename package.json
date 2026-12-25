@@ -4,9 +4,9 @@
   "type": "module",
   "scripts": {
     "build": "bb plugin build",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "bun --bun tsc --noEmit",
     "dev": "bb plugin dev",
-    "test": "vitest run"
+    "test": "bun --bun vitest run"
   },
   "engines": {
     "bb": ">=0.44",

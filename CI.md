@@ -1,4 +1,12 @@
-# CI: comment-free source
+# CI
+
+## Application checks
+
+The `typecheck-test-build` step runs the typecheck, the Vitest suite and a plugin
+build, then rebuilds with only production dependencies installed by the npm that
+ships with bb-app, as bb does when it installs from `main`. It needs no secrets
+and no Todoist access. A push to `main` publishes nothing: bb installs from the
+default branch.
 
 ## Native Linux routing
 
@@ -39,13 +47,9 @@ index's blobs. Keep `.git` and the index available: an exported source archive
 is insufficient. Default native clone suffices here; no authored check consumes
 all-branch history, tags, or submodules. The unchanged suite has 13 tests.
 
-This ports only authored hosted CI, not application or platform coverage.
-[README development checks](README.md#development) and manual approval for live
-installation/testing remain local exceptions. No Bun install, plugin build,
-SDK check, install/reload, release/tag, generated distribution, or Todoist access
-is added to CI. No publishing/deployment job or deployment controller is authored
-in this baseline. Preserve source, locks, hooks, policy exclusions, instructions,
-and the original Actions workflow byte-for-byte for rollback.
+Live installation and testing stay manual, as in the
+[README development checks](README.md#development). CI does not install or reload
+a plugin, contact Todoist, release or publish.
 
 ## Parent-owned rollout
 
