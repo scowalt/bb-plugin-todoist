@@ -38,9 +38,8 @@ uv run --no-project --python 3.14 --with-requirements .comment-policy/requiremen
 uv run --no-project --python 3.14 --with-requirements .comment-policy/requirements.txt python -m unittest discover -s .comment-policy -p 'test_*.py'
 ```
 
-Python stays 3.14. The five unchanged requirement pins are tree-sitter 0.25.2,
-tree-sitter-language-pack 0.13.0, tree-sitter-c-sharp 0.23.5,
-tree-sitter-embedded-template 0.25.0, and tree-sitter-yaml 0.7.2.
+CI uses Python 3.14 and the versions pinned in
+[`.comment-policy/requirements.txt`](.comment-policy/requirements.txt).
 The checker enumerates tracked and non-ignored new files with Git, not a changed
 path list. The existing Lefthook check uses `--staged` and reads the complete
 index's blobs. Keep `.git` and the index available: an exported source archive
