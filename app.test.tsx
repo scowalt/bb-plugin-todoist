@@ -122,13 +122,11 @@ it("keeps unexpected or missing dates visible without mislabeling them as today"
   expect(slot.queryByRole("region", { name: /Today/ })).toBeNull();
 });
 
-it("expands and collapses a two-line Markdown preview with accessible controls", async () => {
-  const computedStyle = window.getComputedStyle.bind(window);
-  vi.spyOn(window, "getComputedStyle").mockImplementation(element => {
-    const style = computedStyle(element);
-    style.lineHeight = "20px";
-    return style;
-  });
+it("expands and collapses a two-line Markdown preview with accessible controls", async ({ onTestFinished }) => {
+  const style = document.createElement("style");
+  style.textContent = ".leading-5 { line-height: 20px; }";
+  document.head.append(style);
+  onTestFinished(() => style.remove());
   vi.spyOn(HTMLElement.prototype, "scrollHeight", "get").mockReturnValue(80);
   const disconnect = vi.fn();
   const observe = vi.fn();
