@@ -3,9 +3,49 @@ import os
 import subprocess
 import tempfile
 import unittest
+from contextlib import redirect_stderr
+from io import StringIO
 from pathlib import Path
+from unittest.mock import patch
+
+import tree_sitter_yaml
+from tree_sitter import Language
+from tree_sitter_language_pack import DownloadError
 
 import check
+
+
+class ParserDownloadTests(unittest.TestCase):
+    def setUp(self):
+        check.parser.cache_clear()
+        self.addCleanup(check.parser.cache_clear)
+        self.get_language = self.enterContext(patch.object(check, "get_language"))
+        self.stderr = self.enterContext(redirect_stderr(StringIO()))
+
+    def test_checks_comments_after_download_timeout(self):
+        timeout = DownloadError(
+            "Download error: Failed to read download body: timeout: global"
+        )
+        self.get_language.side_effect = [timeout, Language(tree_sitter_yaml.language())]
+        self.assertEqual(
+            check.findings("a.yml", b"x: 1\n# note\n"),
+            [check.Finding("a.yml", 2, 1, "comment")],
+        )
+        self.assertIn("yaml", self.stderr.getvalue())
+
+    def test_second_download_timeout_propagates(self):
+        message = "Download error: Failed to read manifest body: timeout: global"
+        second = DownloadError(message)
+        self.get_language.side_effect = [DownloadError(message), second]
+        with self.assertRaises(DownloadError) as raised:
+            check.parser("yaml")
+        self.assertIs(raised.exception, second)
+
+    def test_permanent_download_error_is_not_retried(self):
+        self.get_language.side_effect = DownloadError("Download error: HTTP 404")
+        with self.assertRaises(DownloadError):
+            check.parser("yaml")
+        self.get_language.assert_called_once_with("yaml")
 
 
 class CommentPolicyTests(unittest.TestCase):

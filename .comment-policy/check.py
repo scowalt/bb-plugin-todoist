@@ -10,7 +10,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from tree_sitter import Parser
-from tree_sitter_language_pack import get_language
+from tree_sitter_language_pack import DownloadError, get_language
 
 
 LANGUAGES = {
@@ -156,7 +156,14 @@ class Finding:
 
 @lru_cache(maxsize=None)
 def parser(language):
-    return Parser(get_language(language))
+    try:
+        grammar = get_language(language)
+    except DownloadError as exc:
+        if not str(exc).endswith(": timeout: global"):
+            raise
+        print(f"{language} parser download timed out; retrying once", file=sys.stderr)
+        grammar = get_language(language)
+    return Parser(grammar)
 
 
 def masked(data):
